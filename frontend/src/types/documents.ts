@@ -17,6 +17,11 @@ export type DocumentChunk = {
   text: string
 }
 
+export type IndexedDocument = DocumentExtraction & {
+  document_id: string
+  stored_chunk_count: number
+}
+
 export function isDocumentExtraction(value: unknown): value is DocumentExtraction {
   if (typeof value !== 'object' || value === null) return false
   return (
@@ -39,4 +44,12 @@ export function isDocumentExtraction(value: unknown): value is DocumentExtractio
       'text' in chunk && typeof chunk.text === 'string'
     ))
   )
+}
+
+export function isIndexedDocument(value: unknown): value is IndexedDocument {
+    return (
+      isDocumentExtraction(value) && 
+      'document_id' in value && typeof value.document_id === 'string' &&
+      'stored_chunk_count' in value && Number.isInteger(value.stored_chunk_count)
+    )
 }

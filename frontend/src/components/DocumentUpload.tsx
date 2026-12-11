@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { extractDocument } from '../api/documents'
-import type { DocumentExtraction } from '../types/documents'
+import type { IndexedDocument } from '../types/documents'
 
 export default function DocumentUpload() {
   const [file, setFile] = useState<File | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [result, setResult] = useState<DocumentExtraction | null>(null)
+  const [result, setResult] = useState<IndexedDocument | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -75,7 +75,7 @@ export default function DocumentUpload() {
           ))}
           {result.chunks.length > 0 && (
             <p className="mt-3 text-slate-600">
-              {result.chunks.length} Chunks erstellt.
+              {result.chunks.length} Chunk(s) erstellt. {result.stored_chunk_count} Chunk(s) gespeichert.
             </p>
           )}
 

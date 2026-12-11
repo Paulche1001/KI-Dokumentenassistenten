@@ -28,6 +28,13 @@ class DocumentUploadTests(unittest.TestCase):
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
 
+        store_patcher = patch(
+            "app.api.documents.store_chunks",
+            side_effect=lambda document_id, chunks: len(chunks),
+        )
+        self.mocked_store = store_patcher.start()
+        self.addCleanup(store_patcher.stop)
+
     def upload(self, content: bytes, filename: str = "example.pdf"):
         return self.client.post(
             "/api/documents/extract", files={"file": (filename, content, "application/pdf")}
@@ -44,6 +51,18 @@ class DocumentUploadTests(unittest.TestCase):
             {"page_number": 2, "text": "Second page"},
         ])
         self.assertEqual(data["warnings"], [])
+        self.assertIsInstance(data["document_id"], str)
+        self.assertTrue(data["document_id"])
+        self.assertEqual(data["stored_chunk_count"], len(data["chunks"]))
+
+        self.mocked_store.assert_called_once()
+        stored_document_id, stored_chunks = self.mocked_store.call_args.args
+
+        self.assertEqual(stored_document_id, data["document_id"])
+        self.assertEqual(
+            [chunk.model_dump() for chunk in stored_chunks],
+            data["chunks"],
+        )
 
     def test_empty_middle_page_keeps_following_source_number(self):
         response = self.upload(make_pdf("First", "", "Third"))

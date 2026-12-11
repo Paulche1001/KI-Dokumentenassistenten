@@ -1,7 +1,7 @@
-import { isDocumentExtraction } from '../types/documents'
-import type { DocumentExtraction } from '../types/documents'
+import { isIndexedDocument } from '../types/documents'
+import type { IndexedDocument } from '../types/documents'
 
-export async function extractDocument(file: File): Promise<DocumentExtraction> {
+export async function extractDocument(file: File): Promise<IndexedDocument> {
   const form = new FormData()
   form.append('file', file)
 
@@ -24,7 +24,7 @@ export async function extractDocument(file: File): Promise<DocumentExtraction> {
     }
     throw new Error(`Upload fehlgeschlagen (HTTP ${response.status}).`)
   }
-  if (!isDocumentExtraction(data)) {
+  if (!isIndexedDocument(data)) {
     throw new Error('Das Backend hat ein unerwartetes Antwortformat geliefert.')
   }
   return data

@@ -13,3 +13,7 @@ class DocumentExtraction(BaseModel):
     pages: list[DocumentPage]
     warnings: list[str]
     chunks: list[DocumentChunk]
+
+class IndexedDocument(DocumentExtraction):
+    document_id: str
+    stored_chunk_count: int
